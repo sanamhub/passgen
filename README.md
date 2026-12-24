@@ -1,10 +1,18 @@
 [![Netlify Status](https://api.netlify.com/api/v1/badges/d7e4210e-05a7-4f98-adba-154a9ef643c1/deploy-status)](https://app.netlify.com/sites/passgenfly/deploys)
 
-# PassGen - Secure Password Generator
+# PassGen
 
-A sleek, modern password generator with customizable options and public API
+A password generator with a web app and a small public API.
 
-Live site: [passgen.sanam.me](https://passgen.sanam.me)
+Live site: [passgenfly.netlify.app](https://passgenfly.netlify.app)
+
+## Which should you use?
+
+The web app is the safer choice. It creates the password in your browser with `crypto.getRandomValues` and sends nothing anywhere.
+
+The API creates the password on a server. It then travels over the network and passes through infrastructure you do not control. Use it for test data and automation, not for your own accounts.
+
+Both pick characters without modulo bias. When the length allows it, every selected character type appears at least once.
 
 ## Features
 
@@ -16,11 +24,10 @@ Live site: [passgen.sanam.me](https://passgen.sanam.me)
 - Password strength indicator
 - Responsive design for all devices
 - One-click password regeneration
-- **NEW**: Public API for password generation
 
 ## API Usage
 
-PassGenFly provides a public API that can be used to generate passwords programmatically:
+PassGenFly provides a public API. See the warning above before using it.
 
 ```
 https://passgenfly.netlify.app/api/generate
@@ -28,7 +35,7 @@ https://passgenfly.netlify.app/api/generate
 
 ### Query Parameters
 
-- `length`: Password length (number, default: 12)
+- `length`: Password length (1 to 100, default: 12)
 - `characterMode`: Character set mode ("all", "easyToSay", or "easyToRead", default: "all")
 - When `characterMode="all"`, you can also use:
   - `uppercase`: Include uppercase letters (boolean, default: true)
@@ -73,66 +80,49 @@ https://passgenfly.netlify.app/api/generate?uppercase=false&symbols=false
   },
   "options": {
     "length": 16,
-    "characterMode": "all",
     "uppercase": true,
     "lowercase": true,
     "numbers": true,
-    "symbols": true
+    "symbols": true,
+    "easyToSay": false,
+    "easyToRead": false
   }
 }
 ```
 
-For different character modes, the response will reflect the appropriate settings. For example, with `characterMode=easyToSay`:
+In the `easyToSay` and `easyToRead` modes the four character type switches are ignored.
 
-```json
-{
-  "password": "bapoludefi",
-  "strength": {
-    "score": 75,
-    "label": "Good"
-  },
-  "options": {
-    "length": 12,
-    "characterMode": "easyToSay",
-    "uppercase": false,
-    "lowercase": true,
-    "numbers": false,
-    "symbols": false
-  }
-}
-```
+## Running locally
 
-## Running Locally
-
-To run the application locally:
+Needs Node 24.
 
 ```sh
-# Clone the repository
 git clone https://github.com/sanamhub/passgen.git
-
-# Navigate to the project directory
 cd passgen
-
-# Install dependencies
-npm install
-
-# Start the development server
+npm ci
 npm run dev
-
-# Start the API server
-npm run api
 ```
 
-## Tech Stack
+The app runs on http://localhost:4173 and the same server answers http://localhost:4173/api/generate.
 
-- React
-- TypeScript
-- Tailwind CSS
-- Vite
-- shadcn/ui components
-- Express.js (API server)
-- Netlify Functions (for production API)
+| Command | What it does |
+| --- | --- |
+| `npm test` | Unit tests |
+| `npm run coverage` | Tests with coverage |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript |
+| `npm run build` | Production build in `dist` |
+
+## Layout
+
+- `src/utils` holds the generator and the API logic, shared by the web app, the Netlify function and the dev server.
+- `netlify/functions/api.ts` is the production API.
+- React, TypeScript, Vite, Tailwind CSS and a few shadcn/ui components.
+
+## Deployment
+
+Netlify builds `main` and serves the site and the API. GitHub Actions also publishes the web app to GitHub Pages at https://sanamhub.github.io/passgen/.
 
 ## Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+Pull requests are welcome.

@@ -25,3 +25,6 @@ dist-ssr
 
 # Netlify
 .netlify
+
+# Test output
+coverage
