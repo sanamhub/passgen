@@ -1,0 +1,4 @@
+# The app moved to Cloudflare (wrangler.jsonc). The old Netlify site stays up for people who still
+# call its API. Exit code 0 tells Netlify to skip the build, so a push here never replaces that site.
+[build]
+  ignore = "exit 0"
