@@ -1,3 +1,5 @@
+import { randomInt, shuffle } from "./secureRandom";
+
 // Character sets for password generation
 const uppercaseChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const lowercaseChars = "abcdefghijklmnopqrstuvwxyz";
@@ -19,39 +21,43 @@ export type PasswordOptions = {
   easyToRead: boolean;
 };
 
-export const generatePassword = (options: PasswordOptions): string => {
-  let chars = "";
+/**
+ * The character classes a password draws from. Every class listed here appears
+ * at least once in a password that is long enough to hold them all.
+ */
+export const characterClasses = (options: PasswordOptions): string[] => {
+  if (options.easyToSay) return splitByClass(easyToSayChars);
+  if (options.easyToRead) return splitByClass(easyToReadChars);
 
-  // If easy to say is selected, it overrides other selections
-  if (options.easyToSay) {
-    chars = easyToSayChars;
-  }
-  // If easy to read is selected, it overrides other selections
-  else if (options.easyToRead) {
-    chars = easyToReadChars;
-  }
-  // Otherwise, use the selected character types
-  else {
-    if (options.uppercase) chars += uppercaseChars;
-    if (options.lowercase) chars += lowercaseChars;
-    if (options.numbers) chars += numberChars;
-    if (options.symbols) chars += symbolChars;
-  }
+  const selected = [
+    options.uppercase && uppercaseChars,
+    options.lowercase && lowercaseChars,
+    options.numbers && numberChars,
+    options.symbols && symbolChars,
+  ].filter((chars): chars is string => Boolean(chars));
 
   // If no character types are selected, default to lowercase
-  if (chars.length === 0) {
-    chars = lowercaseChars;
-  }
+  return selected.length > 0 ? selected : [lowercaseChars];
+};
 
-  let password = "";
-  const charactersLength = chars.length;
+const splitByClass = (chars: string): string[] =>
+  [/[A-Z]/g, /[a-z]/g, /[0-9]/g]
+    .map((pattern) => (chars.match(pattern) ?? []).join(""))
+    .filter(Boolean);
 
-  // Generate the password
-  for (let i = 0; i < options.length; i++) {
-    password += chars.charAt(Math.floor(Math.random() * charactersLength));
-  }
+const pick = (chars: string): string => chars[randomInt(chars.length)];
 
-  return password;
+export const generatePassword = (options: PasswordOptions): string => {
+  const classes = characterClasses(options);
+  const pool = classes.join("");
+
+  // One from each class, or a random subset of classes for very short passwords
+  const required = shuffle([...classes]).slice(0, options.length).map(pick);
+  const rest = Array.from({ length: options.length - required.length }, () =>
+    pick(pool)
+  );
+
+  return shuffle([...required, ...rest]).join("");
 };
 
 // Calculate password strength from 0 to 100

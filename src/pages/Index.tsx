@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import PasswordDisplay from "@/components/PasswordDisplay";
 import PasswordOptions from "@/components/PasswordOptions";
 import PasswordStrength from "@/components/PasswordStrength";
@@ -9,24 +9,30 @@ import { Github } from "lucide-react";
 import BackgroundElements from "@/components/BackgroundElements";
 import { useTheme } from "@/hooks/useTheme";
 
-const Index = () => {
-  const [passwordOptions, setPasswordOptions] = useState<PasswordOptionsType>({
-    length: 12,
-    uppercase: true,
-    lowercase: true,
-    numbers: true,
-    symbols: true,
-    easyToSay: false,
-    easyToRead: false,
-  });
+const defaultOptions: PasswordOptionsType = {
+  length: 12,
+  uppercase: true,
+  lowercase: true,
+  numbers: true,
+  symbols: true,
+  easyToSay: false,
+  easyToRead: false,
+};
 
-  const [password, setPassword] = useState("");
+const Index = () => {
+  const [passwordOptions, setPasswordOptions] = useState(defaultOptions);
+  const [password, setPassword] = useState(() =>
+    generatePassword(defaultOptions)
+  );
   const { theme, setTheme } = useTheme();
 
-  // Generate password whenever options change
-  useEffect(() => {
-    setPassword(generatePassword(passwordOptions));
-  }, [passwordOptions]);
+  // Generate a new password whenever options change
+  const updateOptions = (update: React.SetStateAction<PasswordOptionsType>) => {
+    const next =
+      typeof update === "function" ? update(passwordOptions) : update;
+    setPasswordOptions(next);
+    setPassword(generatePassword(next));
+  };
 
   const regeneratePassword = () => {
     setPassword(generatePassword(passwordOptions));
@@ -36,11 +42,11 @@ const Index = () => {
     <div className="min-h-screen flex flex-col bg-background text-foreground relative overflow-hidden">
       <BackgroundElements />
 
-      <header className="py-4 px-6 bg-card/60 backdrop-blur-sm shadow-sm relative z-10">
+      <header className="py-4 px-6 bg-card/60 backdrop-blur-xs shadow-xs relative z-10">
         <div className="max-w-3xl mx-auto flex justify-between items-center">
           <div className="flex items-center">
             <h1 className="flex items-center text-xl md:text-2xl font-bold">
-              <span className="text-lg font-semibold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+              <span className="text-lg font-semibold bg-linear-to-r/srgb from-blue-600 to-purple-600 bg-clip-text text-transparent">
                 PassGen
               </span>
               <span className="hidden sm:block ml-2 text-muted-foreground text-sm font-normal border-l border-border pl-2">
@@ -86,7 +92,7 @@ const Index = () => {
               )}
             </button>
             <a
-              href="https://github.com/sanamhub/password-generator"
+              href="https://github.com/sanamhub/passgen"
               target="_blank"
               rel="noopener noreferrer"
               className="text-foreground/80 hover:text-foreground transition-colors"
@@ -98,7 +104,7 @@ const Index = () => {
         </div>
       </header>
 
-      <main className="flex-grow py-8 px-4 relative z-10">
+      <main className="grow py-8 px-4 relative z-10">
         <div className="max-w-3xl mx-auto">
           <div className="mb-6">
             <PasswordDisplay
@@ -109,7 +115,7 @@ const Index = () => {
 
           <PasswordOptions
             options={passwordOptions}
-            setOptions={setPasswordOptions}
+            setOptions={updateOptions}
           />
 
           <PasswordStrength password={password} options={passwordOptions} />

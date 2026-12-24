@@ -1,0 +1,16 @@
+// passgen.sanam.me: the web app Vite builds into dist/ and the public API, on one Cloudflare Worker.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "passgen",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-10",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+    // Only the API runs code; static files are served without a Worker request
+    "run_worker_first": ["/api/*"]
+  },
+  "routes": [{ "pattern": "passgen.sanam.me", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

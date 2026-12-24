@@ -5,10 +5,10 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "./ui/collapsible";
-import { ChevronDown, ChevronRight, Code, Copy, Check } from "lucide-react";
+import { ChevronDown, ChevronRight, Copy, Check } from "lucide-react";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
-import { useToast } from "./ui/use-toast";
+import { toast } from "sonner";
 import Prism from "prismjs";
 import "prismjs/themes/prism-tomorrow.css";
 import "prismjs/components/prism-json";
@@ -20,10 +20,9 @@ import "prismjs/plugins/line-numbers/prism-line-numbers.css";
 const ApiSection: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [copiedItems, setCopiedItems] = useState<Record<string, boolean>>({});
-  const { toast } = useToast();
 
   // Use the live URL for examples
-  const baseUrl = "https://passgenfly.netlify.app";
+  const baseUrl = "https://passgen.sanam.me";
   const apiPath = "/api/generate";
   const apiUrl = `${baseUrl}${apiPath}`;
 
@@ -54,19 +53,12 @@ const ApiSection: React.FC = () => {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedItems((prev) => ({ ...prev, [itemId]: true }));
-      toast({
-        title: "Copied to clipboard",
-        description: "The text has been copied to your clipboard.",
-      });
+      toast.success("Copied to clipboard");
       setTimeout(() => {
         setCopiedItems((prev) => ({ ...prev, [itemId]: false }));
       }, 2000);
-    } catch (err) {
-      toast({
-        title: "Failed to copy",
-        description: "Please try copying manually.",
-        variant: "destructive",
-      });
+    } catch {
+      toast.error("Failed to copy, please copy it manually");
     }
   };
 
@@ -115,7 +107,7 @@ const ApiSection: React.FC = () => {
               <ChevronRight className="h-4 w-4 mr-2" />
             )}
             <div className="flex items-center">
-              <span className="text-lg font-semibold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+              <span className="text-lg font-semibold bg-linear-to-r/srgb from-blue-600 to-purple-600 bg-clip-text text-transparent">
                 PassGenFly API
               </span>
               <Badge
@@ -135,8 +127,9 @@ const ApiSection: React.FC = () => {
                 Password Generation API
               </h3>
               <p className="text-sm text-muted-foreground mb-2">
-                This public API allows you to generate secure passwords with
-                customizable options.
+                This public API generates passwords on a server, so the password
+                travels over the network. For real accounts the generator above
+                is safer: it runs in your browser and sends nothing.
               </p>
             </div>
 
@@ -366,20 +359,15 @@ const ApiSection: React.FC = () => {
               <p className="text-sm text-blue-700 dark:text-blue-400 mt-2">
                 <strong>Live API:</strong>{" "}
                 <code className="bg-blue-100 dark:bg-blue-800 px-1.5 py-0.5 rounded">
-                  https://passgenfly.netlify.app/api/generate
+                  https://passgen.sanam.me/api/generate
                 </code>
               </p>
               <p className="text-sm text-blue-700 dark:text-blue-400 mt-1">
                 <strong>Local Development:</strong>{" "}
                 <code className="bg-blue-100 dark:bg-blue-800 px-1.5 py-0.5 rounded">
-                  http://localhost:4174/api/generate
+                  http://localhost:8787/api/generate
                 </code>{" "}
-                (API server)
-                <br />
-                <code className="bg-blue-100 dark:bg-blue-800 px-1.5 py-0.5 rounded mt-1 inline-block">
-                  http://localhost:4176
-                </code>{" "}
-                (Development server)
+                (npm run preview)
               </p>
             </div>
           </div>
