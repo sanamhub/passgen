@@ -5,9 +5,9 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", "coverage", ".netlify"] },
+  { ignores: ["dist", "coverage", ".wrangler"] },
   {
-    files: ["**/*.{ts,tsx}"],
+    files: ["**/*.{ts,tsx}", "worker/**/*.js"],
     extends: [
       js.configs.recommended,
       tseslint.configs.recommended,

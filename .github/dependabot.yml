@@ -13,7 +13,7 @@ updates:
       # typescript-eslint does not support TypeScript 7 yet
       - dependency-name: typescript
         update-types: [version-update:semver-major]
-      # Follow the Node version in CI and netlify.toml
+      # Follow the Node version in CI
       - dependency-name: "@types/node"
         update-types: [version-update:semver-major]
 

@@ -8,26 +8,16 @@ import {
 export const MAX_LENGTH = 100;
 const DEFAULT_LENGTH = 12;
 
-export type ApiResponse = {
-  statusCode: number;
-  headers: Record<string, string>;
-  body: string;
-};
-
-const headers: Record<string, string> = {
+const headers = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "Content-Type",
   "Access-Control-Allow-Methods": "GET, OPTIONS",
-  "Content-Type": "application/json",
   // A password must never be served from a cache
   "Cache-Control": "no-store",
 };
 
-const respond = (statusCode: number, payload?: unknown): ApiResponse => ({
-  statusCode,
-  headers,
-  body: payload === undefined ? "" : JSON.stringify(payload),
-});
+const respond = (status: number, payload: unknown) =>
+  Response.json(payload, { status, headers });
 
 const parseLength = (value: string | null): number | null => {
   if (!value) return DEFAULT_LENGTH;
@@ -60,21 +50,24 @@ const parseOptions = (
 };
 
 /** The public password API, independent of the server that hosts it. */
-export const handleApiRequest = (method: string, url: URL): ApiResponse => {
-  if (method === "OPTIONS") return respond(204);
+export const handleApiRequest = ({ method, url }: Request): Response => {
+  if (method === "OPTIONS") {
+    return new Response(null, { status: 204, headers });
+  }
   if (method !== "GET") return respond(405, { error: "Method not allowed" });
-  if (!/\/generate\/?$/.test(url.pathname)) {
+  const { pathname, searchParams } = new URL(url);
+  if (!/\/generate\/?$/.test(pathname)) {
     return respond(404, { error: "Not found" });
   }
 
-  const length = parseLength(url.searchParams.get("length"));
+  const length = parseLength(searchParams.get("length"));
   if (length === null) {
     return respond(400, {
       error: `Invalid length. Must be between 1 and ${MAX_LENGTH}.`,
     });
   }
 
-  const options = parseOptions(url.searchParams, length);
+  const options = parseOptions(searchParams, length);
   const password = generatePassword(options);
   const score = calculatePasswordStrength(password, options);
 

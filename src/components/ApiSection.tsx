@@ -22,7 +22,7 @@ const ApiSection: React.FC = () => {
   const [copiedItems, setCopiedItems] = useState<Record<string, boolean>>({});
 
   // Use the live URL for examples
-  const baseUrl = "https://passgenfly.netlify.app";
+  const baseUrl = "https://passgen.sanam.me";
   const apiPath = "/api/generate";
   const apiUrl = `${baseUrl}${apiPath}`;
 
@@ -359,15 +359,15 @@ const ApiSection: React.FC = () => {
               <p className="text-sm text-blue-700 dark:text-blue-400 mt-2">
                 <strong>Live API:</strong>{" "}
                 <code className="bg-blue-100 dark:bg-blue-800 px-1.5 py-0.5 rounded">
-                  https://passgenfly.netlify.app/api/generate
+                  https://passgen.sanam.me/api/generate
                 </code>
               </p>
               <p className="text-sm text-blue-700 dark:text-blue-400 mt-1">
                 <strong>Local Development:</strong>{" "}
                 <code className="bg-blue-100 dark:bg-blue-800 px-1.5 py-0.5 rounded">
-                  http://localhost:4173/api/generate
+                  http://localhost:8787/api/generate
                 </code>{" "}
-                (npm run dev)
+                (npm run preview)
               </p>
             </div>
           </div>

@@ -1,10 +1,8 @@
-[![Netlify Status](https://api.netlify.com/api/v1/badges/d7e4210e-05a7-4f98-adba-154a9ef643c1/deploy-status)](https://app.netlify.com/sites/passgenfly/deploys)
-
 # PassGen
 
 A password generator with a web app and a small public API.
 
-Live site: [passgenfly.netlify.app](https://passgenfly.netlify.app)
+Live site: [passgen.sanam.me](https://passgen.sanam.me)
 
 ## Which should you use?
 
@@ -27,10 +25,10 @@ Both pick characters without modulo bias. When the length allows it, every selec
 
 ## API Usage
 
-PassGenFly provides a public API. See the warning above before using it.
+PassGen provides a public API. See the warning above before using it.
 
 ```
-https://passgenfly.netlify.app/api/generate
+https://passgen.sanam.me/api/generate
 ```
 
 ### Query Parameters
@@ -48,25 +46,25 @@ https://passgenfly.netlify.app/api/generate
 Default password (12 characters):
 
 ```
-https://passgenfly.netlify.app/api/generate
+https://passgen.sanam.me/api/generate
 ```
 
 Custom 16-character password with all character types:
 
 ```
-https://passgenfly.netlify.app/api/generate?length=16
+https://passgen.sanam.me/api/generate?length=16
 ```
 
 Easy-to-say password:
 
 ```
-https://passgenfly.netlify.app/api/generate?characterMode=easyToSay
+https://passgen.sanam.me/api/generate?characterMode=easyToSay
 ```
 
 Password with only lowercase and numbers:
 
 ```
-https://passgenfly.netlify.app/api/generate?uppercase=false&symbols=false
+https://passgen.sanam.me/api/generate?uppercase=false&symbols=false
 ```
 
 ### Response Format
@@ -103,7 +101,7 @@ npm ci
 npm run dev
 ```
 
-The app runs on http://localhost:4173 and the same server answers http://localhost:4173/api/generate.
+`npm run dev` serves the web app on http://localhost:4173 with hot reload. `npm run preview` builds it and runs the app and the API together on http://localhost:8787 with `wrangler dev`.
 
 | Command | What it does |
 | --- | --- |
@@ -115,13 +113,13 @@ The app runs on http://localhost:4173 and the same server answers http://localho
 
 ## Layout
 
-- `src/utils` holds the generator and the API logic, shared by the web app, the Netlify function and the dev server.
-- `netlify/functions/api.ts` is the production API.
+- `src/utils` holds the generator and the API logic, shared by the web app and the Worker.
+- `worker/index.js` is the public API.
 - React, TypeScript, Vite, Tailwind CSS and a few shadcn/ui components.
 
 ## Deployment
 
-Netlify builds `main` and serves the site and the API. GitHub Actions also publishes the web app to GitHub Pages at https://sanamhub.github.io/passgen/.
+One Cloudflare Worker serves the site from `dist` and the API under `/api/`, configured in `wrangler.jsonc`. `npm run deploy` publishes it.
 
 ## Contributing
 

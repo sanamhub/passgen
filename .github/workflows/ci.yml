@@ -1,5 +1,3 @@
-# Netlify builds and deploys the live site and API from main on its own.
-# The GitHub Pages copy below serves the web app only.
 name: ci
 
 on:
@@ -28,23 +26,6 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run coverage
-      # Project Pages are served from /passgen/, not the domain root
-      - run: npm run build -- --base=/passgen/
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        if: github.ref == 'refs/heads/main'
-        with:
-          path: dist
-
-  deploy-pages:
-    needs: check
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - run: npm run build
+      # Fails on a wrangler.jsonc or Worker that would not deploy; publishes nothing
+      - run: npx wrangler deploy --dry-run

@@ -3,7 +3,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 
-const isHome = window.location.pathname === import.meta.env.BASE_URL;
+const isHome = window.location.pathname === "/";
 
 const App = () => (
   <ThemeProvider defaultTheme="system">
