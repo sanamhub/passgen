@@ -23,5 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 
-# Netlify
-.netlify
+# Cloudflare
+.wrangler
+
+# Test output
+coverage

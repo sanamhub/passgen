@@ -88,7 +88,7 @@ const PasswordOptions: React.FC<PasswordOptionsProps> = ({
 
       <div className="grid md:grid-cols-2 gap-6">
         <div className="space-y-3">
-          <div className="font-medium mb-2">Character Types</div>
+          <div className="font-medium mb-3">Character Types</div>
           <RadioGroup
             value={
               options.easyToSay

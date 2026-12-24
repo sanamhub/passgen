@@ -1,15 +1,4 @@
+# The app moved to Cloudflare (wrangler.jsonc). The old Netlify site stays up for people who still
+# call its API. Exit code 0 tells Netlify to skip the build, so a push here never replaces that site.
 [build]
-  command = "npm run build"
-  publish = "dist"
-
-# Rewrite for the API endpoint
-[[redirects]]
-  from = "/api/*"
-  to = "/.netlify/functions/api/:splat"
-  status = 200
-
-# Fallback for SPA
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+  ignore = "exit 0"
